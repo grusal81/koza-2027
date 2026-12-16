@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>С Новым 2027 годом!</title>
+<meta name="description" content="Коза уже всё предсказала. Узнай, что тебя ждёт в 2027 году!">
+<meta name="theme-color" content="#013348">
+<link rel="preload" href="lobster.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:Lobster;src:url(lobster.ttf)}
+*{box-sizing:border-box}
+body{margin:0;color:#fff6de;background:#013348;font:1rem system-ui,sans-serif;text-align:center}
+main{position:relative;min-height:100svh;overflow:hidden;display:flex;align-items:center}
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 32%}
+section{position:relative;width:44%;margin-left:2%;padding:4vh 0 10vh;text-shadow:0 3px 12px #002639}
+.year{font:bold min(3vw,5vh) Georgia;color:#ffd384;letter-spacing:.14em;display:flex;align-items:center;justify-content:center;gap:.4em}
+.year:before,.year:after{content:'✦';font-size:.57em;background:linear-gradient(90deg,transparent,#ffd384) left center/72% 1px no-repeat;padding-left:3.4em}
+.year:after{transform:rotate(180deg)}
+h1{font:400 min(8.1vw,13vh)/.96 Lobster,serif;margin:.12em 0 .21em;transform:rotate(-4deg);text-shadow:0 .04em #00334a,0 .07em .14em #031c2a}
+p{font-size:clamp(1rem,1.5vw,1.5rem);line-height:1.45;margin:1.5em auto;font-weight:500}
+button{font:600 1.06rem system-ui;color:white;background:transparent;border:0;display:inline-flex;align-items:center;justify-content:center;gap:.65em;cursor:pointer;transition:transform .2s}
+button:hover{transform:translateY(-3px)}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid #ffc455;outline-offset:5px}
+.red{border-radius:3em;padding:1em 1.65em;background:linear-gradient(#fa513a,#d92419);box-shadow:inset 0 1px 1px #ffc494,0 4px #961e18,0 9px 22px #00192766}
+svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#share{position:absolute;right:3%;top:3%;font-size:.94rem;background:#012538ac;padding:.72em 1.2em;border:1px solid #fff7;border-radius:2em}
+dialog{width:min(90%,440px);background:#fff6df;color:#093848;border:0;border-radius:28px;padding:42px 26px 34px;box-shadow:0 10px 90px #0019}
+dialog::backdrop{background:#001c31b8;backdrop-filter:blur(5px)}
+h2{font:2.3rem Lobster;color:#bd291c;margin:0}
+dialog p{font-size:1.25rem}
+#close{position:absolute;right:8px;top:6px;color:#093848;font-size:1.65rem;width:42px;height:42px}
+#snow,dialog div{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+i{position:absolute;top:-12px;border-radius:50%;background:white;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(6vw,110svh)}}
+@media(min-aspect-ratio: 19/10){.art{object-fit:fill}}
+@media(max-aspect-ratio: 5/4){
+ main{flex-direction:column;background:linear-gradient(#002739,#013348)}
+ .art{position:relative;order:2;height:56svh;min-height:350px;object-position:94% 30%;mask-image:linear-gradient(transparent,#000 12%);margin-top:-1em;flex:1 0 auto}
+ section{z-index:1;margin:0;width:100%;padding:3.5rem 0 1em}
+ .year{font-size:1.6rem}
+ h1{font-size:min(13.8vw,8.5svh);line-height:1}
+ p{margin:1.2em auto;font-size:1.05rem}
+ #share{top:12px;right:12px;font-size:0;padding:11px;z-index:2;border-radius:50%}
+ #share svg{width:21px;height:21px}
+ .red{font-size:1rem}
+}
+@media(max-aspect-ratio: 5/4) and (min-aspect-ratio: 7/10){.art{object-fit:contain;object-position:center bottom;mask-image:linear-gradient(transparent,#000 18%)}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}button{transition:none}}
+</style>
+<main>
+<img class="art" src="winter.png" alt="Улыбчивая коза в красном шарфе зажгла бенгальский огонь у ёлки">
+<div id="snow" aria-hidden="true"></div>
+<section>
+<div class="year">2027</div>
+<h1>С Новым<br>годом!</h1>
+<p>Пусть всё будет ме-е-ега хорошо!<br>Твоя Коза уже всё предсказала.</p>
+<button id="gift" class="red"><svg viewBox="0 0 24 24"><path d="M3 12v9h18v-9M2 7h20v5H2zM12 7v14M12 7C1 8 5-4 12 7c7-11 11 1 0 0"/></svg>Получить предсказание</button>
+</section>
+<button id="share" aria-label="Поделиться"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-4m-6 7 6 4"/></svg><span>Поделиться</span></button>
+</main>
+<dialog aria-labelledby="title"><button id="close" aria-label="Закрыть">×</button>
+<h2 id="title">Коза нагадала</h2>
+<p aria-live="polite" id="wish"></p><button class="red" id="again">Ещё одно!</button><div aria-hidden="true"></div>
+</dialog>
+<script>
+const get=id=>document.getElementById(id), modal=document.querySelector('dialog')
+const wishes=[
+'В этом году ты наконец найдёшь баланс. В основном на карте. И он тебя приятно удивит!',
+'Тебя ждёт путешествие. Судя по количеству крема от загара, точно дальше кухни.',
+'В этом году друзья скажут «надо бы встретиться» и внезапно назовут дату!',
+'В твоём доме поселится счастье. Выдели ему полку в холодильнике рядом с мандаринами.',
+'В 2027 году ты научишься говорить «нет». Начнёшь с вопроса «Может, поработаем в выходные?»',
+'Кто-то очень хороший скоро крепко тебя обнимет. Рога я на всякий случай уберу.',
+'В этом году твоя мечта сбудется так быстро, что придётся срочно придумывать следующую.',
+'Тебя ждёт повышение. Сначала настроения, а там и бухгалтерия подтянется!'
+]
+let index=Math.floor(Math.random()*wishes.length)
+function predict(){
+ get('wish').textContent=wishes[index++%wishes.length]
+ if(!modal.open)modal.showModal()
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const box=modal.querySelector('div')
+ box.replaceChildren()
+ for(let n=0;n<45;n++){
+  const part=document.createElement('b')
+  part.style.cssText='position:absolute;left:'+Math.random()*100+'%;width:6px;height:10px;background:'+['#fab323','#eb4737','#27ad94'][n%3]
+  box.append(part)
+  part.animate([{transform:'translateY(-15px)'},{transform:'translateY(460px) rotate(550deg)'}],900+Math.random()*950).onfinish=()=>part.remove()
+ }
+}
+get('gift').onclick=get('again').onclick=predict
+get('close').onclick=()=>modal.close()
+modal.onclick=e=>{if(e.target===modal && !modal.matches(':hover'))modal.close()}
+get('share').onclick=async()=>{
+ const url=location.href
+ try{if(navigator.share)return await navigator.share({title:document.title,url})}
+ catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);alert('Ссылка скопирована! Отправь её друзьям.')}
+ catch{prompt('Скопируй ссылку на открытку',url)}
+}
+for(let n=0;n<65;n++){
+ const flake=document.createElement('i'), size=1+Math.random()*4
+ flake.style.cssText='width:'+size+'px;height:'+size+'px;left:'+Math.random()*100+'%;opacity:'+Math.random()*.75+';animation-duration:'+(20-size*2)+'s;animation-delay:-'+Math.random()*20+'s'
+ get('snow').append(flake)
+}
+</script>
+</html>
